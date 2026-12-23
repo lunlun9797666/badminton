@@ -23,12 +23,13 @@ td.n{text-align:left}.sc table{width:auto}.sc td.n input{width:6.5em;padding:4px
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
 .mb{background:var(--cd);border-radius:12px;padding:12px;max-width:520px;width:100%;max-height:80vh;overflow:auto}
 .pl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}h4{margin:14px 0 6px}.mu{color:var(--mu)}
+.scr{width:56px;text-align:center}.big{font-size:17px}.big th,.big td{padding:6px 10px}.sq{margin:8px 0}.rc{border-top:1px solid var(--bd);padding:6px 0}.sqm{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:4px 0;padding:4px;border-radius:8px;background:var(--bg)}.sqm .tag{min-height:34px;padding:4px 6px;font-size:14px;min-width:0}.sqm .a{border-left:5px solid #2563eb}.sqm .b{border-left:5px solid #dc2626}.sqm .tag.empty{font-size:13px}
 </style></head><body><div id="app"></div><div id="md"></div>
 <script>
 const KEY='badm_v1',CN=['丁場','丙場','乙場','甲場'],LN=Object.assign(['粉','紫','黃'],{'-1':'綠'});
 let S={players:[],courts:[0,1,2,3].map(()=>[null,null,null,null]),next:[null,null,null,null],hist:{},fee:200,tab:'play',nid:1},M=null,TA='',A=null;
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
-while(S.next.length<16)S.next.push(null);if(S.cn)S.cn.forEach((v,i)=>{CN[i]=v});S.players.forEach(p=>{p.on=true});for(let i=(S.nc||4)*4;i<16;i++)S.next[i]=null;
+while(S.next.length<16)S.next.push(null);if(S.cn)S.cn.forEach((v,i)=>{CN[i]=v});S.players.forEach(p=>{p.on=true});for(let i=(S.nc||4)*4;i<16;i++)S.next[i]=null;S.mt=S.mt||{};S.ysq=S.ysq||[[],[],[],[]];
 const $=id=>document.getElementById(id),P=id=>S.players.find(p=>p.id==id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const arr=(t,ci)=>t=='c'?S.courts[ci]:S.next;
@@ -67,10 +68,10 @@ function modal(){if(!M){$('md').innerHTML='';return}
   $('md').innerHTML=`<div class="ov" onclick="M=null;modal()"><div class="mb" onclick="event.stopPropagation()"><div class="bar"><b>選擇球友</b><button onclick="setS(null)">清空此位</button><button onclick="M=null;modal()">取消</button></div><div class="pl">${ps.map(p=>{const f=find(p.id);return`<div class="tag lv${p.lv}" onclick="setS(${p.id})"><span>${tg(p)}</span><small>${f?(f.t=='c'?CN[f.ci]+'場':'預備'):'休息'} · ${p.games}</small></div>`}).join('')}</div></div></div>`}
 const price=p=>{const e=SP().find(x=>x.name==p.name);return e?(+e.amt||0):(+S.fee||0)};
 let dg=null;
-const dt=e=>{const x=document.elementFromPoint(e.clientX,e.clientY);return x&&x.closest('[data-t],[data-rest],[data-wait]')};
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pid]');if(!el||S.tab!='play')return;dg={el,id:+el.dataset.pid,x:e.clientX,y:e.clientY,g:null}});
+const dt=e=>{const x=document.elementFromPoint(e.clientX,e.clientY);return x&&x.closest('[data-t],[data-rest],[data-wait],[data-mt],[data-sq]')};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pid]');if(!el||(S.tab!='play'&&S.tab!='year'))return;dg={el,id:+el.dataset.pid,x:e.clientX,y:e.clientY,g:null}});
 document.addEventListener('pointermove',e=>{if(!dg)return;if(!dg.g){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<6)return;const g=dg.el.cloneNode(true);g.style.cssText='position:fixed;pointer-events:none;z-index:99;width:'+dg.el.offsetWidth+'px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.4)';document.body.appendChild(g);dg.g=g;dg.el.style.opacity=.4}dg.g.style.left=(e.clientX-dg.el.offsetWidth/2)+'px';dg.g.style.top=(e.clientY-20)+'px';document.querySelectorAll('.ho').forEach(x=>x.classList.remove('ho'));const t=dt(e);if(t)t.classList.add('ho')});
-document.addEventListener('pointerup',e=>{if(!dg)return;const d=dg;dg=null;if(!d.g)return;d.g.remove();const t=dt(e);if(t){const p=P(d.id);if(t.dataset.rest||t.dataset.wait){const f=find(d.id);if(f){arr(f.t,f.ci)[f.si]=null}p.rest=!!t.dataset.rest;[0,1,2,3].forEach(fg)}else{assign(t.dataset.t,+t.dataset.ci,+t.dataset.si,d.id);p.rest=false}}R()});
+document.addEventListener('pointerup',e=>{if(!dg)return;const d=dg;dg=null;if(!d.g)return;d.g.remove();const t=dt(e);if(S.tab=='year'){if(t)ydrop(d.id,t,d.el);R();return}if(t){const p=P(d.id);if(t.dataset.rest||t.dataset.wait){const f=find(d.id);if(f){arr(f.t,f.ci)[f.si]=null}p.rest=!!t.dataset.rest;[0,1,2,3].forEach(fg)}else{assign(t.dataset.t,+t.dataset.ci,+t.dataset.si,d.id);p.rest=false}}R()});
 document.addEventListener('pointercancel',()=>{if(dg&&dg.g)dg.g.remove();dg=null;R()});
 const tg=p=>`<span class="gd g${p.g}">${p.g=='M'?'男':'女'}</span><span class="nm">${esc(p.name)}</span>${p.bond?'🔗':''}`;
 function slot(t,ci,si){const p=P(arr(t,ci)[si]),d=`data-t="${t}" data-ci="${ci}" data-si="${si}"`;
@@ -120,10 +121,10 @@ function arm(k){if(A==k){A=null;if(k=='g'){S.players.forEach(p=>p.games=0);S.his
 const ab=(k,t)=>`<button onclick="arm('${k}')">${A==k?'⚠️ 再按一次確認':t}</button>`;
 function rosterV(){const pd=S.players.filter(p=>p.paid&&!p.season&&!p.xfer).reduce((s,p)=>s+price(p),0),up=S.players.filter(p=>p.on&&!p.paid&&!p.season).length;
   return`<h4 style="margin-top:0">LINE 名單匯入</h4><textarea placeholder="貼上 LINE 記事本接龍文字…" oninput="TA=this.value">${esc(TA)}</textarea>
-<div class="bar" style="margin-top:6px"><button class="p" onclick="imp()">匯入名單</button><button onclick="ex()">📤 匯出名單</button><button onclick="SPO=!SPO;R()">${SPO?'特 ▲':'特'}</button></div>
+<div class="bar" style="margin-top:6px"><button class="p" onclick="imp()">匯入名單</button><button onclick="ex()">📤 匯出名單</button><button onclick="SPO=!SPO;R()">${SPO?'特 ▲':'特'}</button><button onclick="S.yes=!S.yes;R()">年終賽</button><input type="checkbox" ${S.yes?'checked':''} onclick="S.yes=!S.yes;R()" title="年終賽模式"></div>
 <div class="bar"><span>今日費用 $<input type="number" value="${S.fee}" style="width:80px" onchange="S.fee=+this.value||0;R()"></span><b>實收 $${pd}</b><b>未繳 ${up} 人</b><b>找錢 $${S.players.reduce((s,p)=>s+(p.chg||0)*100,0)}</b><span class="mu">（季繳、轉帳不計實收）</span></div>
 ${spPanel()}${EXP!=null?`<textarea id="ex" readonly onclick="this.select()">${esc(EXP)}</textarea><div class="bar" style="margin-top:6px"><button class="p" onclick="cp(this)">複製</button><button onclick="EXP=null;R()">關閉</button></div>`:''}<div class="bar">${ab('g','場次歸零')}${ab('pay','繳費歸零')}${ab('all','清空全部名單')}</div>
-<div class="sc"><table><tr><th>姓名</th><th>性別</th><th>程度</th><th>已繳</th><th>季繳</th><th>轉</th><th>找錢</th><th>場次</th><th></th></tr>${[...S.players].sort((a,b)=>(b.season?3:b.xfer?2:b.paid?1:0)-(a.season?3:a.xfer?2:a.paid?1:0)).map((p,i)=>`<tr><td class="n"><span class="mu">${i+1}.</span> <input value="${esc(p.name)}" size="8" onchange="rn(${p.id},this.value)"></td><td><button onclick="tgl(${p.id})">${p.g=='M'?'男':'女'}</button></td><td><button class="lvb lv${p.lv}" onclick="cl(${p.id})">${LN[p.lv]}</button></td><td><input type="checkbox" ${p.paid?'checked':''} onchange="ck(${p.id},'paid',this.checked)"></td><td><input type="checkbox" ${p.season?'checked':''} onchange="ck(${p.id},'season',this.checked)"></td><td><input type="checkbox" ${p.xfer?'checked':''} onchange="ck(${p.id},'xfer',this.checked)"></td><td><button onclick="chg(${p.id},-1)">−</button> ${(p.chg||0)*100} <button onclick="chg(${p.id},1)">＋</button></td><td>${p.games}</td><td><button onclick="del(${p.id})">×</button></td></tr>`).join('')}</table></div>
+<div class="sc"><table><tr><th>姓名</th><th>性別</th><th>程度</th><th>已繳</th><th>季繳</th><th>轉</th><th>找錢</th>${S.yes?'<th>報名</th>':''}<th>場次</th><th></th></tr>${[...S.players].sort((a,b)=>(b.season?3:b.xfer?2:b.paid?1:0)-(a.season?3:a.xfer?2:a.paid?1:0)).map((p,i)=>`<tr><td class="n"><span class="mu">${i+1}.</span> <input value="${esc(p.name)}" size="8" onchange="rn(${p.id},this.value)"></td><td><button onclick="tgl(${p.id})">${p.g=='M'?'男':'女'}</button></td><td><button class="lvb lv${p.lv}" onclick="cl(${p.id})">${LN[p.lv]}</button></td><td><input type="checkbox" ${p.paid?'checked':''} onchange="ck(${p.id},'paid',this.checked)"></td><td><input type="checkbox" ${p.season?'checked':''} onchange="ck(${p.id},'season',this.checked)"></td><td><input type="checkbox" ${p.xfer?'checked':''} onchange="ck(${p.id},'xfer',this.checked)"></td><td><button onclick="chg(${p.id},-1)">−</button> ${(p.chg||0)*100} <button onclick="chg(${p.id},1)">＋</button></td>${S.yes?`<td><input type="checkbox" ${p.reg===false?'':'checked'} onchange="P(${p.id}).reg=this.checked;R()"></td>`:''}<td>${p.games}</td><td><button onclick="del(${p.id})">×</button></td></tr>`).join('')}</table></div>
 <p class="mu">程度：綠、粉、紫、黃（由弱到強，點程度按鈕循環切換）。不上場的人拖到排點頁的「休息區」。</p>`}
 function fillH(){let ch=0;S.courts.forEach(c=>{if(c.some(x=>x!=null))c.forEach((x,i)=>{if(x==null){const j=S.next.findIndex(y=>y!=null);if(j>=0){c[i]=S.next[j];S.next[j]=null;ch=1}}})});if(ch&&S.next.some(x=>x==null)){const q=pick(pool()).filter(x=>x!=null);S.next=S.next.map(x=>x==null&&q.length?q.shift():x)}}
 const gr=k=>S.next.slice(k*4,k*4+4);
@@ -205,10 +206,50 @@ function fg(k){if(k>=NC())return;const b=gr(k),H=[0,1,2,3].filter(i=>b[i]==null)
 function finU(i){S.ud=S.ud||[];S.ud.push({g:Object.fromEntries(S.players.map(p=>[p.id,p.games])),c:JSON.parse(JSON.stringify(S.courts)),n:S.next.slice(),h:Object.assign({},S.hist)});if(S.ud.length>10)S.ud.shift();fin(i)}
 function undo(){const u=S.ud&&S.ud.pop();if(!u)return;S.players.forEach(p=>{if(u.g[p.id]!=null)p.games=u.g[p.id]});S.courts=u.c.map(c=>c.map(x=>P(x)?x:null));S.next=u.n.map(x=>P(x)?x:null);S.hist=u.h;R(true)}
 function chg(id,d){const p=P(id);p.chg=Math.max(0,(p.chg||0)+d);R()}
-function fit(){document.querySelectorAll('.tm .nm,.r2 .nm').forEach(e=>{let f=e.closest('.tm')?22:18;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>8){f--;e.style.fontSize=f+'px'}})}
-addEventListener('resize',()=>{if(S.tab=='play')fit()});
+let YA=null,SPT=null;
+function sp(on){clearTimeout(SPT);if(on)SPT=setTimeout(()=>{S.sch=!S.sch;R(true)},2000)}
+function yall(){const o=[];S.ysq.forEach((q,ci)=>q.forEach((m,mi)=>o.push({m,ci,mi})));return o}
+function ytot(){const t={wa:0,wb:0,pa:0,pb:0};yall().forEach(({m})=>{if(m.st!=2)return;const a=+m.a||0,b=+m.b||0;if(a>b)t.wa++;else if(b>a)t.wb++;t.pa+=a;t.pb+=b});return t}
+function ystat(){const o={};yall().forEach(({m})=>{if(m.st!=2)return;const a=+m.a||0,b=+m.b||0;[[m.s.slice(0,2),a>b,a<b],[m.s.slice(2),b>a,b<a]].forEach(([ids,w,l])=>ids.forEach(id=>{const p=id!=null&&P(id);if(!p)return;const r=o[id]||(o[id]={n:p.name,g:0,w:0,l:0});r.g++;if(w)r.w++;if(l)r.l++}))});return o}
+function ysc(ci,mi,k,v){S.ysq[ci][mi][k]=String(v).replace(/[^0-9]/g,'');R()}
+function yadd(ci){S.ysq[ci].push({s:[null,null,null,null],a:'',b:'',st:0});R()}
+function ydel(ci,mi){S.ysq[ci].splice(mi,1);R()}
+function ystart(ci){const q=S.ysq[ci];if(q.some(m=>m.st==1))return;const m=q.find(x=>x.st==0);if(!m)return;m.st=1;R()}
+function yfin(ci){const m=S.ysq[ci].find(x=>x.st==1);if(!m)return;m.st=2;R()}
+function ydrop(id,t,src){const d=t.dataset,sq=src&&src.dataset&&src.dataset.sq?src.dataset:null;
+  if(d.sq){const cell=S.ysq[+d.ci][+d.mi],si=+d.si,old=cell.s[si];cell.s[si]=id;if(sq)S.ysq[+sq.ci][+sq.mi].s[+sq.si]=old;return}
+  if(d.mt){if(sq){S.ysq[+sq.ci][+sq.mi].s[+sq.si]=null;return}if(d.mt=='N')delete S.mt[id];else S.mt[id]=d.mt}}
+function yarm(k){if(YA==k){YA=null;if(k=='rs')yall().forEach(({m})=>{m.st=0;m.a='';m.b=''});else if(k=='cl')S.ysq=[[],[],[],[]];else S.mt={};R()}else{YA=k;R()}}
+const yb=(k,t)=>`<button onclick="yarm('${k}')">${YA==k?'⚠️ 再按一次確認':t}</button>`;
+function ysl(ci,mi,si,big){const m=S.ysq[ci][mi],p=P(m.s[si]),d=`data-sq="1" data-ci="${ci}" data-mi="${mi}" data-si="${si}"`,c=si<2?'a':'b';
+  if(!p)return`<div class="tag empty ${c}" ${d}>空位</div>`;
+  const tc=S.mt[p.id]=='A'?'#2563eb':S.mt[p.id]=='B'?'#dc2626':'#888';
+  return big?`<div class="tag lv${p.lv}" ${d} data-pid="${p.id}" style="border-left:6px solid ${tc}">${tagIn(p)}</div>`:`<div class="tag lv${p.lv} ${c}" ${d} data-pid="${p.id}"><span>${tg(p)}</span></div>`}
+const yin=(ci,mi,m)=>`<input type="text" inputmode="numeric" class="scr" value="${m.a}" onchange="ysc(${ci},${mi},'a',this.value)"> : <input type="text" inputmode="numeric" class="scr" value="${m.b}" onchange="ysc(${ci},${mi},'b',this.value)">`;
+function ycourt(ci){const q=S.ysq[ci],mi=q.findIndex(m=>m.st==1),nx=q.find(m=>m.st==0);
+  if(mi<0){const n=nx?nx.s.map(x=>{const p=P(x);return p?esc(p.name):'—'}):null;
+    return`<div class="col"><div class="court"><h3>${esc(CN[ci])}</h3><div style="text-align:center;color:#fff;font-weight:700">等待中</div><div style="text-align:center;color:#e8f5e9;font-size:13px">${nx?`下一場：${n[0]}、${n[1]} vs ${n[2]}、${n[3]}`:'沒有待上場的賽程'}</div><button class="p" ${nx?'':'disabled'} onclick="ystart(${ci})">▶ 上場</button></div></div>`}
+  const m=q[mi];
+  return`<div class="col"><div class="court"><h3>${esc(CN[ci])}</h3><div class="mu" style="text-align:center;color:#bfdbfe">A方</div><div class="tm">${ysl(ci,mi,0,1)}${ysl(ci,mi,1,1)}</div><div class="bar" style="justify-content:center;margin:4px 0">${yin(ci,mi,m)}</div><button class="p" onclick="yfin(${ci})">✅ 結束比賽</button><div class="mu" style="text-align:center;color:#fecaca">B方</div><div class="tm">${ysl(ci,mi,2,1)}${ysl(ci,mi,3,1)}</div></div></div>`}
+function yrow(ci,mi,m){const stt=['待上場','<b style="color:#16a34a">比賽中</b>','已結束'][m.st],a=+m.a||0,b=+m.b||0,res=m.st==2?(a>b?'<b style="color:#2563eb">A勝</b>':b>a?'<b style="color:#dc2626">B勝</b>':'<b>平手</b>'):'';
+  return`<div class="rc"><div style="display:flex;justify-content:space-between;align-items:center"><span><b>第 ${mi+1} 場</b> <span class="mu">${stt}</span> ${res}</span><button onclick="ydel(${ci},${mi})">✕</button></div><div class="sqm">${[0,1,2,3].map(si=>ysl(ci,mi,si,0)).join('')}</div>${m.st?`<div class="big" style="text-align:center">${yin(ci,mi,m)}</div>`:''}</div>`}
+function ysched(){const nc=NC(),n=S.ysq.reduce((a,q)=>a+q.length,0),hd=`<h4 style="margin:12px 0 4px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer" onpointerdown="sp(1)" onpointerup="sp(0)" onpointerleave="sp(0)" onpointercancel="sp(0)" oncontextmenu="return false">賽程／比賽記錄 ${S.sch?'▸':'▾'}<span class="mu" style="font-weight:400;font-size:13px">　${S.sch?`共 ${n} 場｜長按 2 秒展開`:'手動排賽程，上場和結束都手動按；比分打在場上或這裡都能改｜長按 2 秒縮小'}</span></h4>`;
+  if(S.sch)return hd;
+  return hd+`<div class="courts" style="--n:${nc};--m:${Math.min(nc,2)}">${S.ysq.slice(0,nc).map((q,ci)=>`<div class="col"><div class="nx sq" style="margin:0"><b>${esc(CN[ci])}</b> <span class="mu">共 ${q.length} 場｜已結束 ${q.filter(m=>m.st==2).length} 場</span>${q.map((m,mi)=>yrow(ci,mi,m)).join('')}<div style="margin-top:6px"><button onclick="yadd(${ci})">＋ 新增一場</button></div></div></div>`).join('')}</div>`}
+function yearV(){
+  if(!S.yes)return`<div class="nx" style="max-width:420px;margin:20px auto;text-align:center"><div style="font-size:18px;margin-bottom:8px">🏆 年終賽</div><div class="mu">年終賽模式還沒開啟，請到「名單」頁按「年終賽」，旁邊打勾就會開啟。</div><div class="bar" style="justify-content:center;margin-top:10px"><button class="p" onclick="S.yes=true;R()">開啟年終賽模式</button></div></div>`;
+  const ls={A:[],B:[],N:[]};S.players.filter(p=>p.reg!==false).forEach(p=>ls[S.mt[p.id]||'N'].push(p));
+  const tag=p=>`<span class="tag lv${p.lv}" data-pid="${p.id}"><span>${tg(p)}</span></span>`;
+  const grp=a=>[2,1,0,-1].map(l=>{const m=a.filter(p=>p.lv===l);return m.length?`<div class="rest" style="margin-top:4px"><span class="gd lv${l}" style="color:#111;align-self:center">${LN[l]}</span>${m.map(tag).join('')}</div>`:''}).join('');
+  const box=(k,t,c)=>`<div class="nx" data-mt="${k}" style="margin:0 0 8px;min-height:56px;border:2px dashed ${c}"><b style="color:${c}">${t}（${ls[k].length}）</b><div style="margin-top:6px">${grp(ls[k])||'<span class="mu">拖到這裡</span>'}</div></div>`;
+  const nc=NC(),T=ytot(),st=Object.values(ystat()).sort((a,b)=>b.w/b.g-a.w/a.g||b.g-a.g).map(o=>`<tr><td class="n">${esc(o.n)}</td><td>${o.g}</td><td>${o.w}</td><td>${o.l}</td><td><b>${Math.round(o.w/o.g*100)}%</b></td></tr>`).join('');
+  return`<div class="bar"><b style="color:#2563eb">A隊 ${T.wa} 勝　總分 ${T.pa}</b><b style="color:#dc2626">B隊 ${T.wb} 勝　總分 ${T.pb}</b>${yb('rs','重置比賽進度')}${yb('cl','清空賽程')}${yb('mt','全部歸未分組')}</div><div class="courts" style="--n:${nc};--m:${Math.min(nc,2)}">${[...Array(nc).keys()].map(i=>ycourt(i)).join('')}</div>`+ysched()+box('N','未分組','var(--bd)')+box('A','A隊','#2563eb')+box('B','B隊','#dc2626')+ysum()+(st?`<div class="nx big" style="margin:8px 0"><b>個人統計</b><div class="sc"><table><tr><th>姓名</th><th>場數</th><th>勝</th><th>敗</th><th>勝率</th></tr>${st}</table></div></div>`:'')}
+function ysum(){const T=ytot(),o=Object.values(ystat());let best=null;if(o.length){const mx=Math.max(...o.map(r=>r.w/r.g));best=o.filter(r=>r.w/r.g===mx).sort((a,b)=>b.g-a.g)}
+  return`<div class="nx big" style="margin:8px 0"><b>統計</b><div style="margin-top:6px"><span style="color:#2563eb"><b>A隊</b> 全部場次得分加總 <b>${T.pa}</b></span>　<span style="color:#dc2626"><b>B隊</b> 全部場次得分加總 <b>${T.pb}</b></span></div><div style="margin-top:6px">🏅 勝率最高：${best?best.map(r=>`<b>${esc(r.n)}</b>（${Math.round(r.w/r.g*100)}%，${r.w} 勝 ${r.g} 場）`).join('、'):'<span class="mu">還沒有已結束的比賽</span>'}</div></div>`}
+function fit(){document.querySelectorAll('.tm .nm,.r2 .nm,.sq .nm').forEach(e=>{let f=e.closest('.tm')?22:e.closest('.sq')?15:18;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>8){f--;e.style.fontSize=f+'px'}})}
+addEventListener('resize',()=>{if(S.tab=='play'||S.tab=='year')fit()});
 function autoOn(){return !!S.ao}
-function R(sk){if(!sk&&autoOn()){fillH();[0,1,2,3].forEach(fg)}$('app').innerHTML=`<div class="bar"><button class="${S.tab=='roster'?'on':''}" onpointerdown="lp(1)" onpointerup="lp(0)" onpointerleave="lp(0)" onpointercancel="lp(0)" oncontextmenu="return false" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" onclick="tabR()">👥 名單${S.lock?' 🔒':''}</button><button class="${S.tab=='play'?'on':''}" onclick="S.tab='play';R()">🏸 排點</button></div>`+(S.tab=='play'?playV():S.lock?lockV():rosterV());
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.tab=='play')fit()}
+function R(sk){if(!sk&&autoOn()){fillH();[0,1,2,3].forEach(fg)}$('app').innerHTML=`<div class="bar"><button class="${S.tab=='roster'?'on':''}" onpointerdown="lp(1)" onpointerup="lp(0)" onpointerleave="lp(0)" onpointercancel="lp(0)" oncontextmenu="return false" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" onclick="tabR()">👥 名單${S.lock?' 🔒':''}</button><button class="${S.tab=='play'?'on':''}" onclick="S.tab='play';R()">🏸 排點</button><button class="${S.tab=='year'?'on':''}" onclick="S.tab='year';R()">🏆 年終賽</button></div>`+(S.tab=='play'?playV():S.tab=='year'?yearV():S.lock?lockV():rosterV());
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.tab=='play'||S.tab=='year')fit()}
 R();
 </script></body></html>
